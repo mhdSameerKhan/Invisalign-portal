@@ -255,9 +255,33 @@ function TrackingFormInner() {
         {!hasSearched && (
           <div className="text-center py-12 text-muted-foreground">
             <Package className="h-16 w-16 mx-auto mb-4 opacity-20" />
-            <p className="text-lg">
+            <p className="text-lg mb-8">
               Enter your details above to track your shipment
             </p>
+
+            <div className="max-w-md mx-auto text-left rounded-lg bg-muted/50 p-4 animate-in fade-in slide-in-from-bottom-4">
+              <p className="text-sm text-center mb-3 font-medium text-foreground">
+                Demo Tracking Details
+              </p>
+              <div className="grid grid-cols-2 gap-4 text-xs">
+                <div>
+                  <span className="font-semibold block text-primary mb-1">Tracking Numbers:</span>
+                  <p className="select-all cursor-pointer hover:text-foreground">DHL1234567890</p>
+                  <p className="select-all cursor-pointer hover:text-foreground mt-1">DHL2345678901</p>
+                </div>
+                <div>
+                  <span className="font-semibold block text-primary mb-1">Order IDs:</span>
+                  <p className="select-all cursor-pointer hover:text-foreground">ORD-2024-001</p>
+                  <p className="select-all cursor-pointer hover:text-foreground mt-1">ORD-2024-002</p>
+                </div>
+                <div className="col-span-2 text-center mt-2 border-t pt-3 border-border/50">
+                  <span className="font-semibold text-primary mr-2">Patient IDs:</span>
+                  <span className="select-all cursor-pointer hover:text-foreground">PAT-001</span>
+                  <span className="mx-2 text-muted-foreground/30">|</span>
+                  <span className="select-all cursor-pointer hover:text-foreground">PAT-002</span>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
