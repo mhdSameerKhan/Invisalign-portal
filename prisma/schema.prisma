@@ -1,0 +1,152 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  DOCTOR
+  PATIENT
+}
+
+enum ShipmentStatus {
+  SHIPMENT_CREATED
+  HANDED_OVER_TO_CARRIER
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  DELIVERY_EXCEPTION
+  FAILED_ATTEMPT
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String?
+  email         String     @unique
+  emailVerified DateTime?
+  phone         String?
+  password      String?    // hashed with bcrypt
+  role          Role       @default(DOCTOR)
+  clinicName    String?
+  isActive      Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  shipments     Shipment[]
+  activityLogs  ActivityLog[]
+}
+
+model Shipment {
+  id                  String          @id @default(cuid())
+  trackingNumber      String          @unique
+  patientId           String
+  orderNumber         String          @unique
+  doctorId            String?
+  doctorName          String
+  clinicName          String?
+  carrierName         String          @default("DHL")
+  shipmentDate        DateTime
+  estimatedDelivery   DateTime?
+  actualDelivery      DateTime?
+  status              ShipmentStatus  @default(SHIPMENT_CREATED)
+  recipientPhone      String?
+  recipientEmail      String?
+  notes               String?
+  lastSyncedAt        DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  doctor              User?           @relation(fields: [doctorId], references: [id])
+  statusHistory       StatusHistory[]
+  notifications       NotificationLog[]
+
+  @@index([patientId])
+  @@index([doctorId])
+  @@index([status])
+  @@index([shipmentDate])
+}
+
+model StatusHistory {
+  id          String          @id @default(cuid())
+  shipmentId  String
+  status      ShipmentStatus
+  description String?
+  location    String?
+  timestamp   DateTime        @default(now())
+
+  shipment    Shipment        @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId])
+}
+
+model NotificationLog {
+  id          String    @id @default(cuid())
+  shipmentId  String
+  type        String    // "email" | "sms"
+  recipient   String
+  subject     String?
+  message     String
+  status      String    // "sent" | "failed"
+  sentAt      DateTime  @default(now())
+
+  shipment    Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId])
+}
+
+model ActivityLog {
+  id          String    @id @default(cuid())
+  userId      String?
+  action      String    // e.g. "UPLOAD_SHIPMENTS", "UPDATE_STATUS", "EXPORT_REPORT"
+  details     String?
+  ipAddress   String?
+  createdAt   DateTime  @default(now())
+
+  user        User?     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// NextAuth required models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}

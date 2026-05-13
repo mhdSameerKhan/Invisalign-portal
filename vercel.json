@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/sync-dhl",
+      "schedule": "0 */2 * * *"
+    }
+  ]
+}
